@@ -6,10 +6,12 @@ import (
 	"bytes"
 	"context"
 	_ "embed"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/client"
 
 	"github.com/hugoshaka/beams-contrib/pkg/codev"
@@ -40,15 +42,29 @@ func New() (*Runtime, error) {
 
 func (r *Runtime) Name() string { return name }
 
-func (r *Runtime) New(ctx context.Context, codevName, token, image string) (codev.Instance, error) {
+func (r *Runtime) New(ctx context.Context, authServer, codevName, token, image string) (codev.Instance, error) {
+	pwd, err := os.Getwd()
+	if err != nil {
+		return codev.Instance{}, err
+	}
+
 	// The container name is the codev name so docker enforces uniqueness.
-	_, err := r.c.ContainerCreate(ctx, client.ContainerCreateOptions{
+	_, err = r.c.ContainerCreate(ctx, client.ContainerCreateOptions{
 		Name: codevName,
 		Config: &container.Config{
 			Image:      image,
 			Labels:     map[string]string{label: codevName},
 			Entrypoint: []string{entrypoint},
-			Cmd:        []string{"teleport", "start", "--nodename", codevName, "--roles=node", "--token=" + token, "--permit-user-env", "--labels=" + label + "=" + codevName},
+			Cmd:        []string{"teleport", "start", "--auth-server", authServer, "--nodename", codevName, "--roles=node", "--token=" + token, "--permit-user-env", "--labels=" + label + "=" + codevName},
+		},
+		HostConfig: &container.HostConfig{
+			Mounts: []mount.Mount{
+				{
+					Type:   mount.TypeBind,
+					Source: pwd,
+					Target: "/workspace",
+				},
+			},
 		},
 	})
 	if err != nil {

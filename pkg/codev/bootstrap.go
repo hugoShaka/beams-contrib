@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-func Bootstrap(ctx context.Context, runtime Runtime, name, image string) (Instance, error) {
+func Bootstrap(ctx context.Context, runtime Runtime, authServer, name, image string) (Instance, error) {
 	// tsh is checked upfront too so we do not leave a codev behind that we cannot wait for.
 	for _, bin := range []string{"tctl", "tsh"} {
 		if _, err := exec.LookPath(bin); err != nil {
@@ -22,7 +22,7 @@ func Bootstrap(ctx context.Context, runtime Runtime, name, image string) (Instan
 		return Instance{}, fmt.Errorf("creating token: %w: %s", err, out)
 	}
 
-	instance, err := runtime.New(ctx, name, token, image)
+	instance, err := runtime.New(ctx, authServer, name, token, image)
 	if err != nil {
 		return Instance{}, err
 	}

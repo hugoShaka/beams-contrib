@@ -16,7 +16,7 @@ type Runtime interface {
 	// Name returns the runtime name.
 	Name() string
 	// New creates a new codev and starts it.
-	New(ctx context.Context, name, token, image string) (Instance, error)
+	New(ctx context.Context, authServer, name, token, image string) (Instance, error)
 	// List returns the existing codevs, running or not.
 	List(ctx context.Context) ([]Instance, error)
 	// Start a stopped codev. No effect on an already started one.

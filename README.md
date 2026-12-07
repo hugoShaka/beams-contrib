@@ -20,6 +20,16 @@ Instead of sync-ing the code with the beam and working remotely, the code lives 
 
 Unlike a human, the LLM agent can deal with the extra latency and the added friction of working on a remote server.
 
+```bash
+# New codev
+bc codev run --auth-server=wild-cake.beams.sh:443 --image=teleport.dev/beams-codev:latest primary
+# New beam
+BEAM_ID=$(tsh beams add -f json | jq -r '.id')
+# Inject skills
+bc skills inject "$BEAM_ID"
+
+```
+
 ### `bc connect`
 
 Generates a token and runs tbot in a beam so the agent can access resources not enrolled into the beam cluster.
