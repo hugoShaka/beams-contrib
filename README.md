@@ -10,6 +10,13 @@ go install github.com/hugoshaka/beams-contrib/cmd/bc
 
 ## Tools
 
+| Name | Description |
+|---|---|
+| [`bc codev`](#bc-codev) | Local container as SSH node |
+| [`bc connect`](#bc-connect) | Beam access to other clusters |
+| [`bc skills`](#bc-skills) | Agent skills |
+| [`bc git`](#bc-git) | Push branch to beam |
+
 ### `bc codev`
 
 Creates a local Docker container, mount the current dir in `/workspace`, and join the Beams cluster as an SSH agent.
