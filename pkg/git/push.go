@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"strconv"
 
 	"github.com/hugoshaka/beams-contrib/pkg/beams"
 	"github.com/hugoshaka/beams-contrib/pkg/run"
@@ -51,7 +52,12 @@ func ShallowPush(baseRef, targetRef, beam, beamCluster string) (string, error) {
 	if err := run.Run(exec.Command("git", "init", "-q", tmp)); err != nil {
 		return "", err
 	}
-	if err := run.Run(exec.Command("git", "-C", tmp, "fetch", "-q", "--depth="+count, "file://"+root, target)); err != nil {
+	n, err := strconv.Atoi(count)
+	if err != nil {
+		return "", err
+	}
+	// +1 so the shallow boundary is the base commit, not the first pushed one, keeping its diff intact.
+	if err := run.Run(exec.Command("git", "-C", tmp, "fetch", "-q", "--depth="+strconv.Itoa(n+1), "file://"+root, target)); err != nil {
 		return "", err
 	}
 	log.Printf("Shallow cloned %s", target)

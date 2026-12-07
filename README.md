@@ -20,6 +20,7 @@ Instead of sync-ing the code with the beam and working remotely, the code lives 
 
 Unlike a human, the LLM agent can deal with the extra latency and the added friction of working on a remote server.
 
+Example:
 ```bash
 # New codev
 bc codev run --auth-server=wild-cake.beams.sh:443 --image=teleport.dev/beams-codev:latest primary
@@ -27,8 +28,12 @@ bc codev run --auth-server=wild-cake.beams.sh:443 --image=teleport.dev/beams-cod
 BEAM_ID=$(tsh beams add -f json | jq -r '.id')
 # Inject skills
 bc skills inject "$BEAM_ID"
-
 ```
+
+Current limitations:
+- requires Teleport to be in the image (might lift it later by checking if teleport is here in teh entrypoint, and installing it otherwise)
+- requires being root in the image
+- does not read docker context, uses DOCKER_HOST
 
 ### `bc connect`
 
@@ -38,12 +43,37 @@ This is used is 2 cases:
 - When you don't have full administrative privilege in the beam cluster
 - When you need to test against a cluster with a specific version/featur(e.g. scopes)
 
+Example:
+```bash
+# log in both clusters
+tsh login --proxy=wild-cake.beams.sh:443
+tsh login --proxy=hugo-scopes-1.cloud.gravitational.io:443
+
+# start beam
+BEAM_ID=$(tsh beams add -f json | jq -r '.id')
+
+# connect the beam to the target cluster
+bc connect wild-cake.beams.sh:443 hugo-scopes-1.cloud.gravitational.io:443 "$BEAM_ID"
+
+# inject the skills in the beam
+bc skills inject "$BEAM_ID"
+```
+
 ### `bc skills`
 
 Renders skills for the agent to use. Skills include:
 - instructions on how to join a codev
 - instructions on how to test a helm chart
 - instructions on how to test tctl
+
+Example:
+```bash
+# start beam
+BEAM_ID=$(tsh beams add -f json | jq -r '.id')
+
+# inject skills
+bc skills inject "$BEAM_ID"
+```
 
 ### `bc git`
 
@@ -52,3 +82,15 @@ Pushes a git branch into a beam. Uses a shallow clone by default to make the pro
 This is used in 2 cases:
 - the beam doesn't have access to the git repo
 - you want the beam to review a specific PR
+
+Example:
+```bash
+# start beam
+BEAM_ID=$(tsh beams add -f json | jq -r '.id')
+
+# push commits to review
+bc git push --proxy=wild-cake.beams.sh:443 --base=origin/master --target=HEAD "$BEAM_ID"
+
+# SSH and ask the beam to review the last
+tsh beams ssh "$BEAM_ID"
+```
