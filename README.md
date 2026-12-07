@@ -31,10 +31,19 @@ Example:
 ```bash
 # New codev
 bc codev run --auth-server=wild-cake.beams.sh:443 --image=teleport.dev/beams-codev:latest primary
+
 # New beam
 BEAM_ID=$(tsh beams add -f json | jq -r '.id')
+
 # Inject skills
 bc skills inject "$BEAM_ID"
+
+# go into the beam
+tsh beams ssh "$BEAM_ID"
+
+# In the beam, run a request.
+pi "/codev primary
+Read the go.mod go toolchain version"
 ```
 
 Current limitations:
@@ -64,6 +73,12 @@ bc connect wild-cake.beams.sh:443 hugo-scopes-1.cloud.gravitational.io:443 "$BEA
 
 # inject the skills in the beam
 bc skills inject "$BEAM_ID"
+
+# go into the beam
+tsh beams ssh "$BEAM_ID"
+
+# In the beam, run a request.
+pi "Run 'tctl status' against hugo-scopes-1.cloud.gravitational.io using the identity in 'remote/'."
 ```
 
 ### `bc skills`
@@ -100,4 +115,6 @@ bc git push --proxy=wild-cake.beams.sh:443 --base=origin/master --target=HEAD "$
 
 # SSH and ask the beam to review the last
 tsh beams ssh "$BEAM_ID"
+# In the beam, run a request.
+pi "In 'code/' read and review the ungrafted commits."
 ```
