@@ -11,10 +11,11 @@ import (
 
 	"github.com/hugoshaka/beams-contrib/pkg/codev"
 	"github.com/hugoshaka/beams-contrib/pkg/codev/docker"
+	"github.com/hugoshaka/beams-contrib/pkg/config"
 )
 
 const codevUsage = `usage:
-  bc codev run --image=<image> --auth-server=<teleport.example.com:443> <name>  Create a co-dev container that joins the cluster as an SSH node.
+  bc codev run --image=<image> <name>  Create a co-dev container that joins the cluster as an SSH node.
   bc codev ls [-q]                     List co-dev containers.
   bc codev rm <name>...                Remove a co-dev container, even if running.
   bc codev stop <name>                 Stop a co-dev container.
@@ -24,7 +25,7 @@ func init() {
 	register("codev", "manage co-dev containers", runCodev)
 }
 
-func runCodev(args []string) error {
+func runCodev(cfg config.Config, args []string) error {
 	if len(args) == 0 {
 		return errors.New(codevUsage)
 	}
@@ -36,15 +37,18 @@ func runCodev(args []string) error {
 	fs := flag.NewFlagSet("codev "+args[0], flag.ContinueOnError)
 	image := fs.String("image", "", "codev image (run only)")
 	quiet := fs.Bool("q", false, "only print names (ls only)")
-	authServer := fs.String("auth-server", "", "auth server address with port")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}
 	names := fs.Args()
 
 	switch {
-	case args[0] == "run" && len(names) == 1 && *image != "" && *authServer != "":
-		_, err := codev.Bootstrap(ctx, rt, *authServer, names[0], *image)
+	case args[0] == "run" && len(names) == 1 && *image != "":
+		cluster, err := beamsCluster(cfg)
+		if err != nil {
+			return err
+		}
+		_, err = codev.Bootstrap(ctx, rt, cluster, names[0], *image)
 		return err
 	case args[0] == "ls" && len(names) == 0:
 		return codevList(ctx, rt, *quiet)

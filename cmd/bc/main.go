@@ -2,22 +2,33 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"os"
 	"slices"
+
+	"github.com/hugoshaka/beams-contrib/pkg/config"
 )
 
 type command struct {
 	help string
-	run  func(args []string) error
+	run  func(cfg config.Config, args []string) error
 }
 
 var commands = map[string]command{}
 
 // register is called from init() in each file so subcommands stay self-contained.
-func register(name, help string, run func(args []string) error) {
+func register(name, help string, run func(cfg config.Config, args []string) error) {
 	commands[name] = command{help, run}
+}
+
+// beamsCluster returns the configured beams cluster, or an error if unset.
+func beamsCluster(cfg config.Config) (string, error) {
+	if cfg.DefaultBeamCluster == "" {
+		return "", errors.New("default-beam-cluster is not set, run: bc config edit")
+	}
+	return cfg.DefaultBeamCluster, nil
 }
 
 func usage() {
@@ -37,7 +48,12 @@ func main() {
 		usage()
 		os.Exit(2)
 	}
-	if err := c.run(os.Args[2:]); err != nil {
+	cfg, err := config.LoadConfig()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "bc: load config:", err)
+		os.Exit(1)
+	}
+	if err := c.run(cfg, os.Args[2:]); err != nil {
 		fmt.Fprintln(os.Stderr, "bc:", err)
 		os.Exit(1)
 	}

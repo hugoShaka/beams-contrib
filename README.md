@@ -8,6 +8,24 @@ Install with:
 go install github.com/hugoshaka/beams-contrib/cmd/bc
 ```
 
+## Config
+
+Commands read the beams cluster from `$XDG_CONFIG_HOME/bc.json` (default `~/.config/bc.json`).
+
+```bash
+bc config show  # print the config
+bc config edit  # edit it in $EDITOR
+```
+
+Example:
+```json
+{
+  "default-beam-cluster": "wild-cake.beams.sh:443"
+}
+```
+
+`edit` rejects invalid JSON and unknown fields.
+
 ## Tools
 
 | Name | Description |
@@ -16,6 +34,7 @@ go install github.com/hugoshaka/beams-contrib/cmd/bc
 | [`bc connect`](#bc-connect) | Beam access to other clusters |
 | [`bc skills`](#bc-skills) | Agent skills |
 | [`bc git`](#bc-git) | Push branch to beam |
+| [`bc enroll`](#bc-enroll) | Join a host as SSH node |
 
 ### `bc codev`
 
@@ -30,7 +49,7 @@ Unlike a human, the LLM agent can deal with the extra latency and the added fric
 Example:
 ```bash
 # New codev
-bc codev run --auth-server=wild-cake.beams.sh:443 --image=teleport.dev/beams-codev:latest primary
+bc codev run --image=teleport.dev/beams-codev:latest primary
 
 # New beam
 BEAM_ID=$(tsh beams add -f json | jq -r '.id')
@@ -69,7 +88,7 @@ tsh login --proxy=hugo-scopes-1.cloud.gravitational.io:443
 BEAM_ID=$(tsh beams add -f json | jq -r '.id')
 
 # connect the beam to the target cluster
-bc connect wild-cake.beams.sh:443 hugo-scopes-1.cloud.gravitational.io:443 "$BEAM_ID"
+bc connect hugo-scopes-1.cloud.gravitational.io:443 "$BEAM_ID"
 
 # inject the skills in the beam
 bc skills inject "$BEAM_ID"
@@ -111,10 +130,33 @@ Example:
 BEAM_ID=$(tsh beams add -f json | jq -r '.id')
 
 # push commits to review
-bc git push --proxy=wild-cake.beams.sh:443 --base=origin/master --target=HEAD "$BEAM_ID"
+bc git push --base=origin/master --target=HEAD "$BEAM_ID"
 
 # SSH and ask the beam to review the last
 tsh beams ssh "$BEAM_ID"
 # In the beam, run a request.
 pi "In 'code/' read and review the ungrafted commits."
+```
+
+### `bc enroll`
+
+Prints a script that joins a host to the beams cluster as an SSH node.
+It creates a node token with `tctl`. The token expires in 20 minutes.
+The script must run as root.
+
+```bash
+bc enroll node script  # sh script
+bc enroll node aws     # EC2 cloud-init user-data
+bc enroll node gcp     # GCE startup script
+```
+
+The script goes to stdout. Usage hints go to stderr.
+
+Example:
+```bash
+bc enroll node aws > user-data.yaml
+aws ec2 run-instances --user-data file://user-data.yaml ...
+
+bc enroll node gcp > startup.sh
+gcloud compute instances create --metadata-from-file=startup-script=startup.sh ...
 ```

@@ -10,18 +10,19 @@ import (
 	"slices"
 
 	"github.com/hugoshaka/beams-contrib/pkg/beams"
+	"github.com/hugoshaka/beams-contrib/pkg/config"
 	"github.com/hugoshaka/beams-contrib/pkg/skills"
 )
 
 const skillsUsage = `usage:
   bc skills write [--path=<skills-dir>] [skills...]
-  bc skills inject [--proxy=<beams-proxy>] <beam>`
+  bc skills inject <beam>`
 
 func init() {
 	register("skills", "manage agent skills", runSkills)
 }
 
-func runSkills(args []string) error {
+func runSkills(cfg config.Config, args []string) error {
 	if len(args) == 0 {
 		return errors.New(skillsUsage)
 	}
@@ -29,7 +30,7 @@ func runSkills(args []string) error {
 	case "write":
 		return skillsWrite(args[1:])
 	case "inject":
-		return skillsInject(args[1:])
+		return skillsInject(cfg, args[1:])
 	}
 	return errors.New(skillsUsage)
 }
@@ -47,17 +48,13 @@ func skillsWrite(args []string) error {
 	return writeSkills(*path, fs.Args())
 }
 
-func skillsInject(args []string) error {
-	fs := flag.NewFlagSet("skills inject", flag.ContinueOnError)
-	proxy := fs.String("proxy", "", "beams cluster proxy, defaults to the current tsh profile")
-	if err := fs.Parse(args); err != nil {
-		return err
-	}
-	if fs.NArg() != 1 {
+func skillsInject(cfg config.Config, args []string) error {
+	if len(args) != 1 {
 		return errors.New(skillsUsage)
 	}
-	beam := fs.Arg(0)
-	if _, err := beams.Get(*proxy, beam); err != nil {
+	// An unset cluster falls back to the current tsh profile.
+	proxy, beam := cfg.DefaultBeamCluster, args[0]
+	if _, err := beams.Get(proxy, beam); err != nil {
 		return err
 	}
 	tmp, err := os.MkdirTemp("", "bc-skills-")
@@ -68,7 +65,7 @@ func skillsInject(args []string) error {
 	if err := writeSkills(tmp, nil); err != nil {
 		return err
 	}
-	return beams.CopyDir(*proxy, beam, tmp, "$HOME/.agents/skills")
+	return beams.CopyDir(proxy, beam, tmp, "$HOME/.agents/skills")
 }
 
 // writeSkills writes all skills when names is empty.
