@@ -14,12 +14,15 @@ import (
 	"github.com/hugoshaka/beams-contrib/pkg/config"
 )
 
+const defaultImage = "teleport.dev/beams-codev:latest"
+
 const codevUsage = `usage:
-  bc codev run --image=<image> <name>  Create a co-dev container that joins the cluster as an SSH node.
-  bc codev ls [-q]                     List co-dev containers.
-  bc codev rm <name>...                Remove a co-dev container, even if running.
-  bc codev stop <name>                 Stop a co-dev container.
-  bc codev start <name>                Start a stopped co-dev container.`
+  bc codev run [--image=<image>] <name>  Create a co-dev container that joins the cluster as an SSH node.
+  bc codev build <source> [target]       Install Teleport on source and tag it as target (default: ` + defaultImage + `).
+  bc codev ls [-q]                       List co-dev containers.
+  bc codev rm <name>...                  Remove a co-dev container, even if running.
+  bc codev stop <name>                   Stop a co-dev container.
+  bc codev start <name>                  Start a stopped co-dev container.`
 
 func init() {
 	register("codev", "manage co-dev containers", runCodev)
@@ -35,7 +38,7 @@ func runCodev(cfg config.Config, args []string) error {
 	}
 	ctx := context.Background()
 	fs := flag.NewFlagSet("codev "+args[0], flag.ContinueOnError)
-	image := fs.String("image", "", "codev image (run only)")
+	image := fs.String("image", defaultImage, "codev image (run only)")
 	quiet := fs.Bool("q", false, "only print names (ls only)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
@@ -43,13 +46,23 @@ func runCodev(cfg config.Config, args []string) error {
 	names := fs.Args()
 
 	switch {
-	case args[0] == "run" && len(names) == 1 && *image != "":
+	case args[0] == "run" && len(names) == 1:
 		cluster, err := beamsCluster(cfg)
 		if err != nil {
 			return err
 		}
 		_, err = codev.Bootstrap(ctx, rt, cluster, names[0], *image)
 		return err
+	case args[0] == "build" && (len(names) == 1 || len(names) == 2):
+		cluster, err := beamsCluster(cfg)
+		if err != nil {
+			return err
+		}
+		target := defaultImage
+		if len(names) == 2 {
+			target = names[1]
+		}
+		return rt.Build(ctx, cluster, names[0], target)
 	case args[0] == "ls" && len(names) == 0:
 		return codevList(ctx, rt, *quiet)
 	case args[0] == "rm":

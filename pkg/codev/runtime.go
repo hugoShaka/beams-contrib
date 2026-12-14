@@ -25,4 +25,6 @@ type Runtime interface {
 	Stop(ctx context.Context, instance Instance) (Instance, error)
 	// Remove a codev, even if running.
 	Remove(ctx context.Context, instance Instance) error
+	// Build installs Teleport from authServer on top of source and tags the result as target.
+	Build(ctx context.Context, authServer, source, target string) error
 }
