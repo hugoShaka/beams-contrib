@@ -37,6 +37,7 @@ func init() {
 		// Content on stdout so it can be redirected to a file; help stays on the terminal.
 		fmt.Print(content)
 		if help != "" {
+			fmt.Println("\nInstructions:")
 			fmt.Fprintln(os.Stderr, help)
 		}
 		return nil
