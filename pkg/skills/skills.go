@@ -20,8 +20,8 @@ type File struct {
 }
 
 var skills = []Skill{
-	testTctl,
-	testHelm,
+	tctl,
+	teleportHelm,
 	codev,
 }
 
