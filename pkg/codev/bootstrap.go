@@ -18,7 +18,7 @@ func Bootstrap(ctx context.Context, runtime Runtime, authServer, name, image str
 	}
 
 	token := rand.Text()
-	if out, err := exec.CommandContext(ctx, "tctl", "tokens", "add", "--type=node", "--ttl=10m", "--value="+token).CombinedOutput(); err != nil {
+	if out, err := exec.CommandContext(ctx, "tctl", "--auth-server="+authServer, "tokens", "add", "--type=node", "--ttl=10m", "--value="+token).CombinedOutput(); err != nil {
 		return Instance{}, fmt.Errorf("creating token: %w: %s", err, out)
 	}
 
@@ -30,7 +30,7 @@ func Bootstrap(ctx context.Context, runtime Runtime, authServer, name, image str
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	for {
-		found, err := nodeExists(ctx, name)
+		found, err := nodeExists(ctx, authServer, name)
 		if ctx.Err() != nil {
 			return instance, fmt.Errorf("waiting for codev %q to join: %w", name, ctx.Err())
 		}
@@ -47,8 +47,8 @@ func Bootstrap(ctx context.Context, runtime Runtime, authServer, name, image str
 	}
 }
 
-func nodeExists(ctx context.Context, name string) (bool, error) {
-	out, err := exec.CommandContext(ctx, "tsh", "ls", "--format=json").Output()
+func nodeExists(ctx context.Context, authServer, name string) (bool, error) {
+	out, err := exec.CommandContext(ctx, "tsh", "--proxy="+authServer, "ls", "--format=json").Output()
 	if err != nil {
 		return false, fmt.Errorf("listing nodes: %w", err)
 	}

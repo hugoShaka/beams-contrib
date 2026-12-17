@@ -8,6 +8,14 @@ Install with:
 go install github.com/hugoshaka/beams-contrib/cmd/bc
 ```
 
+## Use-cases
+
+- [I want to develop using both my IDE and the LLM agent in beams.](./example/codev.md)
+
+- [TODO: I want to review a PR.](./example/review-pr.md)
+
+- [TODO: I want to run a test plan on a PR.](./example/test-plan.md)
+
 ## Config
 
 Commands read the beams cluster from `$XDG_CONFIG_HOME/bc.json` (default `~/.config/bc.json`).
@@ -46,27 +54,9 @@ Instead of sync-ing the code with the beam and working remotely, the code lives 
 
 Unlike a human, the LLM agent can deal with the extra latency and the added friction of working on a remote server.
 
-Example:
-```bash
-# New codev
-bc codev run --image=teleport.dev/beams-codev:latest primary
-
-# New beam
-BEAM_ID=$(tsh beams add -f json | jq -r '.id')
-
-# Inject skills
-bc skills inject "$BEAM_ID"
-
-# go into the beam
-tsh beams ssh "$BEAM_ID"
-
-# In the beam, run a request.
-pi "/codev primary
-Read the go.mod go toolchain version"
-```
+Example: [see codev guide](./example/codev.md)
 
 Current limitations:
-- requires Teleport to be in the image (might lift it later by checking if teleport is here in teh entrypoint, and installing it otherwise)
 - requires being root in the image
 - does not read docker context, uses DOCKER_HOST
 
@@ -104,8 +94,8 @@ pi "Run 'tctl status' against hugo-scopes-1.cloud.gravitational.io using the ide
 
 Renders skills for the agent to use. Skills include:
 - instructions on how to join a codev
-- instructions on how to test a helm chart
-- instructions on how to test tctl
+- instructions on how to test with the Teleport helm charts
+- instructions on how to test with tctl
 
 Example:
 ```bash
