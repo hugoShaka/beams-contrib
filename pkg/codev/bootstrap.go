@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"log"
 	"os/exec"
 	"time"
 )
@@ -17,16 +18,19 @@ func Bootstrap(ctx context.Context, runtime Runtime, authServer, name, image str
 		}
 	}
 
+	log.Printf("Creating join token for %s\n", name)
 	token := rand.Text()
 	if out, err := exec.CommandContext(ctx, "tctl", "--auth-server="+authServer, "tokens", "add", "--type=node", "--ttl=10m", "--value="+token).CombinedOutput(); err != nil {
 		return Instance{}, fmt.Errorf("creating token: %w: %s", err, out)
 	}
 
+	log.Printf("Starting codev instance %s\n", name)
 	instance, err := runtime.New(ctx, authServer, name, token, image)
 	if err != nil {
 		return Instance{}, err
 	}
 
+	log.Println("Waiting for the codev to show up in teleport.")
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	for {
@@ -38,6 +42,7 @@ func Bootstrap(ctx context.Context, runtime Runtime, authServer, name, image str
 			return instance, err
 		}
 		if found {
+			log.Printf("Codev %s is now reachable in teleport.\n", name)
 			return instance, nil
 		}
 		select {

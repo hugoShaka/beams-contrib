@@ -45,7 +45,7 @@ You only need to do this step once, or when you want to add more tools by defaul
 # go to the directory containing your project
 cd ~/go/src/github.com/gravitational/teleport
 
-# start a codev, it will take a minute to 
+# start a codev, it will take a few seconds
 bc codev run teleport
 ```
 
