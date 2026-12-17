@@ -5,7 +5,7 @@ They are meant to be minimal and be composed together in your own scripts.
 
 Install with:
 ```
-go install github.com/hugoshaka/beams-contrib/cmd/bc
+go install github.com/hugoshaka/beams-contrib/cmd/bc@latest
 ```
 
 ## Use-cases

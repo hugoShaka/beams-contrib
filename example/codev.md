@@ -18,15 +18,21 @@ tsh login --proxy=wild-cake.beams.sh:443
 
 ### Configuration
 
-If you never used `bc`, run `bc config edit` and copy your beams tenant name (with the port).
+If you never used `bc`:
 
-e.g.
+- install bc with:
+  ```bash
+  go install github.com/hugoshaka/beams-contrib/cmd/bc@latest
+  ```
 
-```json
-{
-  "default-beam-cluster": "wild-cake.beams.sh:443"
-}
-```
+- configure bc with `bc config edit` and copy your beams tenant name (with the port):
+
+  e.g.
+  ```json
+  {
+    "default-beam-cluster": "wild-cake.beams.sh:443"
+  }
+  ```
 
 ### Building
 
@@ -98,6 +104,13 @@ The codev server is ready.
 What do you want to code and test?                                             
 ```
 
+You can now tell the agent to perform any task, like you would with a local agent.
+
+- "Add test case for X in file `a/b/c`"
+- "Find where Y happens in the codebase"
+- "Review the function Z in file `a/b/c`"
+- ...
+
 ### Persistence and cleanup
 
 Because the beam is working in the codev environment which is on your machine, the code will outlive the beam.
@@ -105,7 +118,6 @@ Because the beam is working in the codev environment which is on your machine, t
 You can start another beam later and point it to the same codev.
 
 To stop sharing the codev and its content with the beams cluster:
-
 
 ```bash
 $ bc codev stop teleport
